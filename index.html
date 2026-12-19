@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPWIND - Vocabulary Unleashed</title>
+  </head>
+  <body>
+<main id="game">
+  <h1 aria-label="UPWIND">UPW<span style="font-size:0.78em; letter-spacing:0; vertical-align:0.05em; position:relative; left:-5px;">🌪️</span>ND</h1>
+  <p class="subtitle">Vocabulary Unleashed</p>
+  <div id="practice-label" style="display:none; color:#8cbcc6; opacity:0.65; font-size:11px; letter-spacing:2px; text-align:center; margin:-2px 0 22px;">PRACTICE ROUND</div>
+
+<div id="timer-panel">
+  <div>TIME REMAINING</div>
+  <span id="timer">03:00</span>
+  
+</div>
+  <div id="puzzle-stats">
+    <div>Valid Words: <span id="word-count">0</span></div>
+   <div>Maximum Word Score: <span id="max-score">0</span></div> 
+  </div>
+
+  <div id="board"></div>
+<div id="inscription">
+  <span>PROVERBS 14:26</span>
+  <span id="artist-signature"></span>
+</div>
+  <div id="score-panel">
+  <div id="current-score-area">
+  <div id="current-score-label">Current Score</div>
+  <span id="score">0</span>
+  <div id="top-five-words" style="display:none;"></div>
+</div>
+  <div>Banked Score
+  <span id="banked-score">0</span>
+  <small id="banked-percent">0.0% of maximum</small>
+</div>
+</div>
+<div id="vocabulary-panel">
+  <div>Words Discovered
+    <span id="words-discovered">0</span>
+  </div>
+  <div>Vocabulary Bonus
+    <span id="vocabulary-bonus">+0</span>
+  </div>
+</div>
+
+<div id="total-score-panel">
+  <div id="total-score-label">Total Score</div>
+  <span id="total-score">0</span>
+  <div id="performance-margin" style="display:none;"></div>
+</div>
+
+  <div id="keyboard"></div>
+
+  <div id="controls">
+    <button id="backspace">BACK</button>
+    <button id="submit">BANK SCORE</button>
+  </div>
+
+  <p id="message"></p>
+<footer id="game-footer">
+  <button id="start-game">START</button>
+  <button id="new-puzzle">NEW PUZZLE</button>
+    <button id="rules-button">RULES</button>
+  <button id="numbers-button">THE NUMBERS</button>
+  <button id="share-button" style="display:none;">SHARE</button>
+<button id="practice-1" style="display:none;">PRACTICE 1</button>
+<button id="practice-2" style="display:none;">PRACTICE 2</button>
+</footer>
+
+<dialog id="rules-panel">
+  <h2 aria-label="UPWIND">UPW<span style="display:inline-block; font-size:0.85em; letter-spacing:0; vertical-align:0.05em; position:relative; left:-3px; filter:sepia(25%); mask-image:linear-gradient(to bottom, black 0%, black 25%, rgba(0,0,0,0.85) 55%, rgba(0,0,0,0.35) 100%);">🌪️</span>ND</h2>
+  <p class="rules-subtitle">VOCABULARY UNLEASHED</p>
+  <h3>RULES</h3>
+  <ol>
+      <li>Round 1: Construct five-letter words using eight available letters. Round 2: Construct six-letter words using nine available letters.</li>
+    <li>No letter may appear more than once in a word.</li>
+    <li>Each letter has a numerical value. Its position determines its multiplier.</li>
+    <li>Press BANK SCORE to submit a valid word. Your highest word score becomes your banked score.</li>
+    <li>Earn five bonus points for every new valid word banked after your first. In Round 1, vocabulary bonuses are awarded only during the final three minutes. In Round 2, bonuses may be earned throughout gameplay.</li>
+    <li>Your total score combines your banked score and vocabulary bonus.</li>
+    <li>Win by achieving a Total Score equal to or greater than the Maximum Word Score. Continue playing to improve your score until time expires.</li>
+
+    <li>You have five minutes in Round 1 and ten minutes in Round 2. The countdown becomes visible during the final three minutes of each round.</li>
+    <li>When time expires, your total score becomes final.</li>
+  </ol>
+  <button id="close-rules">CLOSE</button>
+</dialog>
+<dialog id="numbers-panel">
+  <h2 aria-label="UPWIND">UPW<span style="display:inline-block; font-size:0.85em; letter-spacing:0; vertical-align:0.05em; position:relative; left:-3px; filter:sepia(25%); mask-image:linear-gradient(to bottom, black 0%, black 25%, rgba(0,0,0,0.85) 55%, rgba(0,0,0,0.35) 100%);">🌪️</span>ND</h2>
+  <p class="rules-subtitle">VOCABULARY UNLEASHED</p>
+  <h3>THE NUMBERS</h3>
+  <div id="numbers-filters">
+    <button data-round="all">ALL</button>
+    <button data-round="1">ROUND 1</button>
+    <button data-round="2">ROUND 2</button>
+  </div>
+  <div id="numbers-stats">
+    <div>ROUNDS PLAYED <span id="stats-played">0</span></div>
+    <div>VICTORY RATE <span id="stats-win-rate">—</span></div>
+    <div>LAST 5 ROUNDS <span id="stats-last-five">—</span></div>
+    <div>LAST 30 ROUNDS <span id="stats-last-thirty">—</span></div>
+    <div>PERSONAL BEST <span id="stats-best">—</span></div>
+  </div>
+  <p class="numbers-note">Performance measured relative to the Maximum Word Score.</p>
+  <button id="close-numbers">CLOSE</button>
+</dialog>
+
+
+<div id="copyright-footer">
+  <p>© 2026 <a href="mailto:arithmetika2@gmail.com">Kenneth A. Murray</a> · UPWIND™ · All Rights Reserved</p>
+  <p class="cross-promo">Enjoy the challenge? <a href="https://boxed-daily.com" target="_blank" rel="noopener noreferrer">Discover BOXED</a></p>
+</div>
+
+</main>
+    <script src="./dictionary.js"></script>
+<script src="./script.js"></script>
+  </body>
+</html>
