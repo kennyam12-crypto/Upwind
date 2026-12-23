@@ -367,6 +367,12 @@ const timerDisplay = document.getElementById("timer");
 const gameKeyboard = document.getElementById("keyboard");
 const bankButton = document.getElementById("submit");
 const backButton = document.getElementById("backspace");
+function canShareDaily() {
+  const r1 = window.upwindDailyResults?.[1];
+  const r2 = window.upwindDailyResults?.[2];
+  return !!(r1 && r2 && (r1.finalScore >= r1.maximumScore || r2.finalScore >= r2.maximumScore));
+}
+
 
 function prepareGame() {
 document.querySelectorAll("#score-panel, #vocabulary-panel, #total-score-panel").forEach(panel => panel.style.visibility = "visible");
@@ -388,7 +394,7 @@ document.getElementById("score").style.display = "";
 document.getElementById("top-five-words").style.display = "none";
 document.getElementById("top-five-words").innerHTML = "";
 
-  document.getElementById("share-button").style.display = "none";
+  document.getElementById("share-button").style.display = canShareDaily() ? "" : "none";
 window.upwindFinalResult = null;
   clearInterval(upwindClock);
   upwindPlaying = false;
@@ -437,6 +443,8 @@ if (isDailyPuzzle) {
   window.upwindDailyResults[currentRound] = {
     ...window.upwindFinalResult
   };
+  localStorage.setItem(dailyStorageKey + "-results", JSON.stringify(window.upwindDailyResults));
+
 }
   clearInterval(upwindClock);
   upwindPlaying = false;
@@ -503,19 +511,11 @@ if (currentRound === 1 && isDailyPuzzle) {
 
 if (isDailyPuzzle) {
   localStorage.setItem(dailyStorageKey, "completed");
-  const r1 = window.upwindDailyResults?.[1];
-const r2 = window.upwindDailyResults?.[2];
-
-const canShare = r1 && r2 && (
-  r1.finalScore >= r1.maximumScore ||
-  r2.finalScore >= r2.maximumScore
-);
+}
 
 document.getElementById("share-button").style.display =
-  canShare ? "" : "none";
-} else {
-  document.getElementById("share-button").style.display = "none";
-}
+  canShareDaily() ? "" : "none";
+
 document.getElementById("practice-1").style.display = "";
 document.getElementById("practice-2").style.display = "";
 }
@@ -562,6 +562,7 @@ document.getElementById("practice-2").style.display = "none";
 newButton.addEventListener("click", prepareGame);
 const dailyPuzzleDate = getDailyDate();
 const dailyStorageKey = "upwind-daily-" + dailyPuzzleDate;
+window.upwindDailyResults = JSON.parse(localStorage.getItem(dailyStorageKey + "-results") || "{}");
 let isDailyPuzzle = !localStorage.getItem(dailyStorageKey);
 puzzleRandom = isDailyPuzzle ? createDailyRandom(dailyPuzzleDate) : Math.random;
 newButton.click();
