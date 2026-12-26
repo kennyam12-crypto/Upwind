@@ -538,7 +538,11 @@ document.getElementById("timer-panel").style.display = remaining <= 180 ? "" : "
 
 startButton.onclick = () => {
   if (upwindPlaying) return;
- if (window.upwindFinalResult) {
+ if (
+  startButton.textContent.trim() === "ROUND 2" &&
+  window.upwindDailyResults?.[1] &&
+  !window.upwindDailyResults?.[2]
+) {
   currentRound = 2;
   isDailyPuzzle = true;
   puzzleRandom = createDailyRandom(dailyPuzzleDate + "-round2");
@@ -563,10 +567,27 @@ newButton.addEventListener("click", prepareGame);
 const dailyPuzzleDate = getDailyDate();
 const dailyStorageKey = "upwind-daily-" + dailyPuzzleDate;
 window.upwindDailyResults = JSON.parse(localStorage.getItem(dailyStorageKey + "-results") || "{}");
-let isDailyPuzzle = !localStorage.getItem(dailyStorageKey);
-puzzleRandom = isDailyPuzzle ? createDailyRandom(dailyPuzzleDate) : Math.random;
+const dailyRound1Done = !!window.upwindDailyResults[1];
+const dailyRound2Done = !!window.upwindDailyResults[2];
+const dailyComplete = (dailyRound1Done && dailyRound2Done) ||
+  !!localStorage.getItem(dailyStorageKey);
+
+let isDailyPuzzle = !dailyComplete;
+
+puzzleRandom = isDailyPuzzle
+  ? createDailyRandom(dailyPuzzleDate)
+  : Math.random;
+
 newButton.click();
 puzzleRandom = Math.random;
+
+if (dailyComplete || dailyRound1Done) {
+  document.getElementById("practice-1").style.display = "";
+  document.getElementById("practice-2").style.display = "";
+
+  startButton.style.display = dailyComplete ? "none" : "";
+  startButton.textContent = "ROUND 2";
+}
 function updatePracticeLabel() {
   document.getElementById("practice-label").style.display = isDailyPuzzle ? "none" : "block";
 }
