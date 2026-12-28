@@ -580,6 +580,7 @@ startButton.onclick = () => {
   puzzleRandom = createDailyRandom(dailyPuzzleDate + "-round2");
   newButton.click();
   puzzleRandom = Math.random;
+  return;
 }
   upwindPlaying = true;
   document.querySelectorAll("#score-panel, #vocabulary-panel, #total-score-panel, #keyboard, #controls").forEach(panel => {
@@ -636,7 +637,7 @@ function startPractice(round) {
   currentRound = round;
   puzzleRandom = Math.random;
   newButton.click();
-  startButton.click();
+  
 }
 
 document.getElementById("practice-1").onclick = () => startPractice(1);
