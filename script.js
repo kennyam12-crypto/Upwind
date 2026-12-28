@@ -387,7 +387,11 @@ function canShareDaily() {
 
 
 function prepareGame() {
-document.querySelectorAll("#score-panel, #vocabulary-panel, #total-score-panel").forEach(panel => panel.style.visibility = "visible");
+document.getElementById("results-screen").style.display = "none";
+document.getElementById("game").classList.remove("show-results");
+document.querySelectorAll("#score-panel, #vocabulary-panel, #total-score-panel, #keyboard, #controls").forEach(panel => {
+  panel.style.display = "none";
+});
   discoveredWords.clear();
   vocabularyBonus = 0;
 document.getElementById("score").textContent = "";
@@ -435,7 +439,8 @@ function finishGame() {
 const margin = result.maximumScore > 0
   ? ((result.finalScore - result.maximumScore) / result.maximumScore) * 100
   : 0;
-
+const resultsScreen = document.getElementById("results-screen");
+const victory = result.finalScore >= result.maximumScore;
 const marginDisplay = document.getElementById("performance-margin");
 
 marginDisplay.textContent =
@@ -496,6 +501,21 @@ topFive.forEach(item => {
 });
 
 topList.style.display = "";
+ resultsScreen.innerHTML = `
+  <div class="result-heading">${victory ? "VICTORY!" : "FINAL SCORE"}</div>
+  <div class="result-score ${victory ? 'victory-pulse' : ''}">${result.finalScore}</div>
+  <div class="result-margin" style="color:${marginDisplay.style.color}">${marginDisplay.textContent}</div>
+  <div class="result-grid">
+    <div class="result-label">Banked Score<span class="result-value">${result.bestScore}</span></div>
+    <div class="result-label">Maximum Word Score<span class="result-value">${result.maximumScore}</span></div>
+    <div class="result-label">Words Discovered<span class="result-value">${result.wordsDiscovered} / ${result.validWords}</span></div>
+    <div class="result-label">Vocabulary Bonus<span class="result-value">+${result.bonus}</span></div>
+  </div>
+  <div class="result-top-five">TOP FIVE WORDS<div class="result-word-row">${topFive.map(item => `<div class="result-word"><span style="${discoveredWords.has(item.word) ? "color:#35b97c;" : ""}">${item.word}</span><span>${item.score}</span></div>`).join("")}</div></div>
+  <div class="result-letters">${Object.keys(LETTERS).map(letter => `<span>${letter}</span>`).join("")}</div>
+`;
+resultsScreen.style.display = "block";
+document.getElementById("game").classList.add("show-results");
   gameKeyboard.inert = true;
   gameKeyboard.querySelectorAll("button").forEach(button => {
     button.disabled = true;
@@ -562,7 +582,10 @@ startButton.onclick = () => {
   puzzleRandom = Math.random;
 }
   upwindPlaying = true;
-  document.querySelectorAll("#score-panel, #vocabulary-panel, #total-score-panel").forEach(panel => panel.style.visibility = "visible");
+  document.querySelectorAll("#score-panel, #vocabulary-panel, #total-score-panel, #keyboard, #controls").forEach(panel => {
+  panel.style.display = "";
+  panel.style.visibility = "visible";
+});
   document.getElementById("rules-button").style.visibility = "hidden";
  upwindDeadline = Date.now() + (currentRound === 1 ? 300000 : 600000); 
   document.getElementById("practice-1").style.display = "none";
