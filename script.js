@@ -287,13 +287,25 @@ function shuffleValues(values) {
 document.getElementById("new-puzzle").onclick = () => {
   DICTIONARY = currentRound === 1 ? UPWIND_DICTIONARY_5 : UPWIND_DICTIONARY;
 
-    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const previous = puzzleRandom === Math.random ? Object.keys(LETTERS).sort().join("") : "";
-  const words = [...DICTIONARY];
+    const requireS = currentRound === 1
+  ? puzzleRandom() < 0.65
+  : null;
+
+const alphabet = requireS === false
+  ? "ABCDEFGHIJKLMNOPQRTUVWXYZ"
+  : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+const previous = puzzleRandom === Math.random ? Object.keys(LETTERS).sort().join("") : "";
+
+const words = [...DICTIONARY];
+
+const seedWords = requireS === null
+  ? words
+  : words.filter(word => word.includes("S") === requireS);
   let chosen = null;
 
   for (let attempt = 0; attempt < 3000; attempt++) {
-    const seed = words[Math.floor(puzzleRandom() * words.length)];
+    const seed = seedWords[Math.floor(puzzleRandom() * seedWords.length)];
 
     const remaining = [...alphabet].filter(letter =>
       !seed.includes(letter)
