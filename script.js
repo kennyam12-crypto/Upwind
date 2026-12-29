@@ -387,6 +387,7 @@ function canShareDaily() {
 
 
 function prepareGame() {
+  document.getElementById("invite-button").style.display = "none";i
 document.getElementById("results-screen").style.display = "none";
 document.getElementById("game").classList.remove("show-results");
 document.querySelectorAll("#score-panel, #vocabulary-panel, #total-score-panel, #keyboard, #controls").forEach(panel => {
@@ -516,6 +517,7 @@ topList.style.display = "";
 `;
 resultsScreen.style.display = "block";
 document.getElementById("game").classList.add("show-results");
+  document.getElementById("invite-button").style.display = isDailyPuzzle ? "none" : "";
   gameKeyboard.inert = true;
   gameKeyboard.querySelectorAll("button").forEach(button => {
     button.disabled = true;
@@ -631,13 +633,16 @@ function updatePracticeLabel() {
 updatePracticeLabel();
 newButton.addEventListener("click", updatePracticeLabel);
 // UPWIND Practice Buttons
-function startPractice(round) {
+let practiceSeed = "";
+
+function startPractice(round, seed = null) {
   if (upwindPlaying) return;
   isDailyPuzzle = false;
   currentRound = round;
-  puzzleRandom = Math.random;
+  practiceSeed = seed || String(Date.now());
+  puzzleRandom = createDailyRandom(practiceSeed);
   newButton.click();
-  
+  puzzleRandom = Math.random;
 }
 
 document.getElementById("practice-1").onclick = () => startPractice(1);
@@ -830,3 +835,41 @@ document.querySelectorAll("#numbers-filters button").forEach(button => {
     displayUpwindNumbers(button.dataset.round);
   });
 });
+document.getElementById("invite-button").onclick = async () => {
+  if (isDailyPuzzle || !practiceSeed || !window.upwindFinalResult) return;
+
+  const score = window.upwindFinalResult.finalScore;
+  const link = new URL(window.location.href);
+  link.searchParams.set("challenge", practiceSeed);
+  link.searchParams.set("round", currentRound);
+  link.searchParams.set("score", score);
+
+  const message = `UPW🌪️ND CHALLENGE\n\n🟢 MY SCORE: ${score}\n\nCan you beat me? Let's play!\n\nTry the same puzzle and see how we compare!\n\n`;
+
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        text: message,
+        url: link.href
+      });
+      return;
+    }
+  } catch (error) {
+    if (error.name === "AbortError") return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(message + link.href);
+    alert("Challenge invitation copied!");
+  } catch {
+    window.prompt("Copy your challenge invitation:", message + link.href);
+  }
+};
+
+const challengeParams = new URLSearchParams(window.location.search);
+const challengeSeed = challengeParams.get("challenge");
+const challengeRound = Number(challengeParams.get("round"));
+
+if (challengeSeed && [1, 2].includes(challengeRound)) {
+  startPractice(challengeRound, challengeSeed);
+}
