@@ -387,7 +387,7 @@ function canShareDaily() {
 
 
 function prepareGame() {
-  document.getElementById("invite-button").style.display = "none";i
+  document.getElementById("invite-button").style.display = "none";
 document.getElementById("results-screen").style.display = "none";
 document.getElementById("game").classList.remove("show-results");
 document.querySelectorAll("#score-panel, #vocabulary-panel, #total-score-panel, #keyboard, #controls").forEach(panel => {
