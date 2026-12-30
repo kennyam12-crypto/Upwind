@@ -478,7 +478,7 @@ submitRankingScore(currentRound, window.upwindFinalResult.finalScore).then(async
   rankDisplay.style.cssText = "text-align:center;color:#91C5CF;font-size:13px;margin-top:8px;";
   rankDisplay.textContent = "Day’s Rank: " + ranking.rank + " of " + ranking.total;
 
-  marginDisplay.after(rankDisplay);
+  resultsScreen.querySelector(".result-margin")?.after(rankDisplay);
 });
 }
   clearInterval(upwindClock);
