@@ -466,7 +466,20 @@ if (isDailyPuzzle) {
     ...window.upwindFinalResult
   };
   localStorage.setItem(dailyStorageKey + "-results", JSON.stringify(window.upwindDailyResults));
+submitRankingScore(currentRound, window.upwindFinalResult.finalScore).then(async (submitted) => {
+  if (!submitted) return;
+  const ranking = await getDailyRanking();
+  if (!ranking || ranking.rank == null) return;
 
+  document.getElementById("daily-ranking")?.remove();
+
+  const rankDisplay = document.createElement("div");
+  rankDisplay.id = "daily-ranking";
+  rankDisplay.style.cssText = "text-align:center;color:#91C5CF;font-size:13px;margin-top:8px;";
+  rankDisplay.textContent = "Day’s Rank: " + ranking.rank + " of " + ranking.total;
+
+  marginDisplay.after(rankDisplay);
+});
 }
   clearInterval(upwindClock);
   upwindPlaying = false;
@@ -614,6 +627,50 @@ newButton.addEventListener("click", prepareGame);
 const dailyPuzzleDate = getDailyDate();
 const dailyStorageKey = "upwind-daily-" + dailyPuzzleDate;
 window.upwindDailyResults = JSON.parse(localStorage.getItem(dailyStorageKey + "-results") || "{}");
+const rankingAPI = "https://upwind-rankings-api.kennyam12.workers.dev";
+
+let rankingPlayerId = localStorage.getItem("upwind-player-id");
+
+if (!rankingPlayerId) {
+  rankingPlayerId = crypto.randomUUID();
+  localStorage.setItem("upwind-player-id", rankingPlayerId);
+}
+
+async function submitRankingScore(round, score) {
+  try {
+    const response = await fetch(rankingAPI + "/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        puzzle_date: dailyPuzzleDate,
+        player_id: rankingPlayerId,
+        round: round,
+        score: score
+      })
+    });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch (error) {
+    console.warn("Ranking submission unavailable", error);
+    return null;
+  }
+}
+
+async function getDailyRanking() {
+  try {
+    const response = await fetch(
+      rankingAPI + "/rank?date=" +
+      encodeURIComponent(dailyPuzzleDate) +
+      "&player_id=" + encodeURIComponent(rankingPlayerId),
+      { cache: "no-store" }
+    );
+    if (!response.ok) return null;
+    return await response.json();
+  } catch (error) {
+    console.warn("Ranking unavailable", error);
+    return null;
+  }
+}
 const dailyRound1Done = !!window.upwindDailyResults[1];
 const dailyRound2Done = !!window.upwindDailyResults[2];
 const dailyComplete = (dailyRound1Done && dailyRound2Done) ||
@@ -638,7 +695,21 @@ if (dailyComplete || dailyRound1Done) {
 function updatePracticeLabel() {
   document.getElementById("practice-label").style.display = isDailyPuzzle ? "none" : "block";
 }
+async function refreshDailyRanking() {
+  const display = document.getElementById("daily-ranking");
+  if (!display) return;
 
+  const ranking = await getDailyRanking();
+  if (!ranking || ranking.rank == null) return;
+
+  display.textContent = "Day’s Rank: " + ranking.rank + " of " + ranking.total;
+}
+
+window.addEventListener("focus", refreshDailyRanking);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshDailyRanking();
+});
 updatePracticeLabel();
 newButton.addEventListener("click", updatePracticeLabel);
 // UPWIND Practice Buttons
