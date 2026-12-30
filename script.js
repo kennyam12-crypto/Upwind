@@ -934,3 +934,43 @@ document.getElementById("reply-button").onclick = async () => {
     window.prompt("Copy your challenge reply:", message);
   }
 };
+function createInviteGraphic(score) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 1240;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#14232F";
+  ctx.fillRect(0, 0, 1200, 1240);
+  ctx.translate(60, 0);
+  ctx.textAlign = "center";
+
+  function write(text, y, size, color, bold = false) {
+    ctx.fillStyle = color;
+    ctx.font = `${bold ? "bold " : ""}${size}px Arial`;
+    ctx.fillText(text, 540, y);
+  }
+
+  write("UPW🌪️ND", 150, 110, "#E8DFC8", true);
+  write("VOCABULARY UNLEASHED", 220, 34, "#91C5CF");
+
+  ctx.strokeStyle = "#415966";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(100, 280);
+  ctx.lineTo(980, 280);
+  ctx.stroke();
+
+  write("MY SCORE", 385, 44, "#91C5CF");
+  write(String(score), 620, 240, "#35B97C", true);
+  write("Can you beat me?", 765, 72, "#E8DFC8", true);
+  write("Same puzzle. Your turn.", 850, 48, "#E8DFC8");
+  write("Play it. Beat it. Pass it on.", 965, 54, "#35B97C", true);
+
+  ctx.strokeStyle = "#91C5CF";
+  ctx.strokeRect(200, 1020, 680, 100);
+  write("TAP BELOW ↓", 1085, 42, "#91C5CF", true);
+  write("upwind.today", 1195, 40, "#91C5CF");
+
+  return canvas;
+}
