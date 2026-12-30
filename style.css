@@ -850,8 +850,6 @@ body {
 .result-score {
   letter-spacing: -1px;
 }
-@media (max-width: 480px) {
-  #game-footer button {
-    margin-bottom: 6px;
-  }
+#game-footer button {
+  margin-bottom: 8px;
 }
