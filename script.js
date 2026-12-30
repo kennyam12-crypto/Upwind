@@ -691,20 +691,38 @@ async function refreshDailyRanking() {
   const summary = document.getElementById("daily-summary");
   const display = document.getElementById("daily-ranking");
   const score = document.getElementById("daily-combined-score");
-
   if (!summary || !display || !score) return;
 
-  if (upwindPlaying || !window.upwindDailyResults?.[1] || !window.upwindDailyResults?.[2]) {
+  if (upwindPlaying) {
     summary.style.display = "none";
     return;
   }
 
-  const ranking = await getDailyRanking();
-  if (!ranking || ranking.rank == null || upwindPlaying) return;
+  const r1 = window.upwindDailyResults?.[1]?.finalScore;
+  const r2 = window.upwindDailyResults?.[2]?.finalScore;
+  const hasLocalScores = Number.isSafeInteger(r1) &&
+    Number.isSafeInteger(r2) && r1 >= 0 && r2 >= 0;
 
-  score.textContent = "Today's Combined Score: " + ranking.score;
-  display.textContent = "Day’s Rank: " + ranking.rank + " of " + ranking.total;
-  summary.style.display = "block";
+  if (hasLocalScores) {
+    score.textContent = "Today's Combined Score: " + (r1 + r2);
+    summary.style.display = "block";
+  } else {
+    summary.style.display = "none";
+  }
+  display.textContent = "";
+
+  const ranking = await getDailyRanking();
+  if (upwindPlaying) return;
+
+  if (ranking && Number.isSafeInteger(ranking.rank) &&
+      Number.isSafeInteger(ranking.total) &&
+      Number.isSafeInteger(ranking.score)) {
+    score.textContent = "Today's Combined Score: " + ranking.score;
+    display.textContent = "Day’s Rank: " + ranking.rank + " of " + ranking.total;
+    summary.style.display = "block";
+  } else if (hasLocalScores) {
+    display.textContent = "Day’s Rank: temporarily unavailable";
+  }
 }
 
 window.addEventListener("focus", refreshDailyRanking);
@@ -713,7 +731,7 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refreshDailyRanking();
 });
 
-window.addEventListener("load", refreshDailyRanking);
+window.addEventListener("pageshow", refreshDailyRanking);
 updatePracticeLabel();
 newButton.addEventListener("click", updatePracticeLabel);
 // UPWIND Practice Buttons
