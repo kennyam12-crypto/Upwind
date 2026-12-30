@@ -468,17 +468,7 @@ if (isDailyPuzzle) {
   localStorage.setItem(dailyStorageKey + "-results", JSON.stringify(window.upwindDailyResults));
 submitRankingScore(currentRound, window.upwindFinalResult.finalScore).then(async (submitted) => {
   if (!submitted) return;
-  const ranking = await getDailyRanking();
-  if (!ranking || ranking.rank == null) return;
-
-  document.getElementById("daily-ranking")?.remove();
-
-  const rankDisplay = document.createElement("div");
-  rankDisplay.id = "daily-ranking";
-  rankDisplay.style.cssText = "text-align:center;color:#91C5CF;font-size:13px;margin-top:8px;";
-  rankDisplay.textContent = "Day’s Rank: " + ranking.rank + " of " + ranking.total;
-
-  resultsScreen.querySelector(".result-margin")?.after(rankDisplay);
+  await refreshDailyRanking();
 });
 }
   clearInterval(upwindClock);
@@ -574,6 +564,7 @@ document.getElementById("share-button").style.display =
 
 document.getElementById("practice-1").style.display = "";
 document.getElementById("practice-2").style.display = "";
+if (!isDailyPuzzle) refreshDailyRanking();
 }
 
 function updateClock() {
@@ -607,6 +598,7 @@ startButton.onclick = () => {
   return;
 }
   upwindPlaying = true;
+document.getElementById("daily-summary").style.display = "none";
   document.querySelectorAll("#score-panel, #vocabulary-panel, #total-score-panel, #keyboard, #controls").forEach(panel => {
   panel.style.display = "";
   panel.style.visibility = "visible";
@@ -696,13 +688,23 @@ function updatePracticeLabel() {
   document.getElementById("practice-label").style.display = isDailyPuzzle ? "none" : "block";
 }
 async function refreshDailyRanking() {
+  const summary = document.getElementById("daily-summary");
   const display = document.getElementById("daily-ranking");
-  if (!display) return;
+  const score = document.getElementById("daily-combined-score");
+
+  if (!summary || !display || !score) return;
+
+  if (upwindPlaying || !window.upwindDailyResults?.[1] || !window.upwindDailyResults?.[2]) {
+    summary.style.display = "none";
+    return;
+  }
 
   const ranking = await getDailyRanking();
-  if (!ranking || ranking.rank == null) return;
+  if (!ranking || ranking.rank == null || upwindPlaying) return;
 
+  score.textContent = "Today's Combined Score: " + ranking.score;
   display.textContent = "Day’s Rank: " + ranking.rank + " of " + ranking.total;
+  summary.style.display = "block";
 }
 
 window.addEventListener("focus", refreshDailyRanking);
@@ -710,6 +712,8 @@ window.addEventListener("focus", refreshDailyRanking);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refreshDailyRanking();
 });
+
+window.addEventListener("load", refreshDailyRanking);
 updatePracticeLabel();
 newButton.addEventListener("click", updatePracticeLabel);
 // UPWIND Practice Buttons
