@@ -388,6 +388,7 @@ function canShareDaily() {
 
 function prepareGame() {
   document.getElementById("invite-button").style.display = "none";
+ document.getElementById("reply-button").style.display = "none"; 
 document.getElementById("results-screen").style.display = "none";
 document.getElementById("game").classList.remove("show-results");
 document.querySelectorAll("#score-panel, #vocabulary-panel, #total-score-panel, #keyboard, #controls").forEach(panel => {
@@ -518,6 +519,7 @@ topList.style.display = "";
 resultsScreen.style.display = "block";
 document.getElementById("game").classList.add("show-results");
   document.getElementById("invite-button").style.display = isDailyPuzzle ? "none" : "";
+  document.getElementById("reply-button").style.display = (!isDailyPuzzle && practiceSeed === challengeSeed && challengeRound === currentRound) ? "" : "none";
   gameKeyboard.inert = true;
   gameKeyboard.querySelectorAll("button").forEach(button => {
     button.disabled = true;
@@ -839,13 +841,33 @@ document.getElementById("invite-button").onclick = async () => {
   if (isDailyPuzzle || !practiceSeed || !window.upwindFinalResult) return;
 
   const score = window.upwindFinalResult.finalScore;
-  const link = new URL(window.location.href);
+  const link = new URL("https://upwind-challenge.kennyam12.workers.dev/");
   link.searchParams.set("challenge", practiceSeed);
   link.searchParams.set("round", currentRound);
   link.searchParams.set("score", score);
 
   const message = `UPW🌪️ND CHALLENGE\n\n🟢 MY SCORE: ${score}\n\nCan you beat me? Let's play!\n\nTry the same puzzle and see how we compare!\n\n`;
+  try {
+    const canvas = createInviteGraphic(score);
+    const blob = await new Promise(resolve =>
+      canvas.toBlob(resolve, "image/png")
+    );
+    const file = new File([blob], "UPWIND-Challenge.png", {
+      type: "image/png"
+    });
 
+    if (navigator.canShare && navigator.canShare({
+      files: [file]
+    })) {
+      await navigator.share({
+        files: [file],
+        url: link.href
+      });
+      return;
+    }
+  } catch (error) {
+    if (error.name === "AbortError") return;
+  }
   try {
     if (navigator.share) {
       await navigator.share({
@@ -873,3 +895,35 @@ const challengeRound = Number(challengeParams.get("round"));
 if (challengeSeed && [1, 2].includes(challengeRound)) {
   startPractice(challengeRound, challengeSeed);
 }
+document.getElementById("reply-button").onclick = async () => {
+  if (isDailyPuzzle || practiceSeed !== challengeSeed || currentRound !== challengeRound || !window.upwindFinalResult) return;
+  if (!challengeParams.has("score") || !Number.isFinite(Number(challengeParams.get("score")))) return;
+
+  const originalScore = Number(challengeParams.get("score"));
+  const myScore = window.upwindFinalResult.finalScore;
+  const difference = myScore - originalScore;
+
+  let outcome = difference > 0
+    ? `I beat your score by ${difference} points!`
+    : difference < 0
+    ? `You beat me by ${Math.abs(difference)} points!`
+    : "It's a tie!";
+
+  const message = `UPW🌪️ND CHALLENGE\n\nYOUR SCORE: ${originalScore}\n\n🟢 MY SCORE: ${myScore}\n\n${outcome}`;
+
+  try {
+    if (navigator.share) {
+      await navigator.share({ text: message });
+      return;
+    }
+  } catch (error) {
+    if (error.name === "AbortError") return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(message);
+    alert("Challenge reply copied!");
+  } catch {
+    window.prompt("Copy your challenge reply:", message);
+  }
+};
