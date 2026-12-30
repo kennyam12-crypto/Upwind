@@ -687,7 +687,7 @@ const combinedScore = r1.finalScore + r2.finalScore;
 
   ctx.fillStyle = "#142630";
   ctx.fillRect(0, 0, 900, 600);
-
+ctx.translate(0, -15);
   function text(value, x, y, size, color, align = "left", font = "Arial") {
     ctx.font = size + "px " + font;
     ctx.fillStyle = color;
@@ -739,7 +739,7 @@ divider(435);
 
 text("COMBINED SCORE", 450, 480, 25, green, "center");
 text(String(combinedScore), 450, 555, 64, green, "center"); 
-text("upwind.today", 450, 585, 18, "#91C4CE", "center");
+text("upwind.today", 450, 582, 22, "#91C4CE", "center");
   const data = canvas.toDataURL("image/png");
   const bytes = Uint8Array.from(
     atob(data.split(",")[1]),
