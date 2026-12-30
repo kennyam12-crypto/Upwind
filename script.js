@@ -389,6 +389,9 @@ function canShareDaily() {
 function prepareGame() {
   document.getElementById("invite-button").style.display = "none";
  document.getElementById("reply-button").style.display = "none"; 
+  document.getElementById("rules-button").style.display = "";
+document.getElementById("rules-button").style.visibility = "visible";
+document.getElementById("daily-challenge-link").style.display = "none";
 document.getElementById("results-screen").style.display = "none";
 document.getElementById("game").classList.remove("show-results");
 document.querySelectorAll("#score-panel, #vocabulary-panel, #total-score-panel, #keyboard, #controls").forEach(panel => {
@@ -529,7 +532,11 @@ document.getElementById("game").classList.add("show-results");
  const round2Pending =
   window.upwindDailyResults?.[1] &&
   !window.upwindDailyResults?.[2];
-
+document.getElementById("rules-button").style.display = isDailyPuzzle ? "" : "none";
+document.getElementById("rules-button").style.visibility = "visible";
+document.getElementById("invite-button").style.display = isDailyPuzzle ? "none" : "";
+document.getElementById("reply-button").style.display = (!isDailyPuzzle && practiceSeed === challengeSeed && challengeRound === currentRound) ? "" : "none";
+document.getElementById("daily-challenge-link").style.display = (!isDailyPuzzle && practiceSeed === challengeSeed && challengeRound === currentRound) ? "" : "none";
 startButton.style.display =
   round2Pending ? "" : "none";
 
