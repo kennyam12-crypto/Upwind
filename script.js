@@ -441,6 +441,11 @@ function finishGame() {
     finalScore: bankedScore + vocabularyBonus
   };
   const result = window.upwindFinalResult;
+  if (!isDailyPuzzle && challengeSeed && practiceSeed === challengeSeed && currentRound === challengeRound) {
+  if (localStorage.getItem(challengeResultKey) === null) {
+    localStorage.setItem(challengeResultKey, String(result.finalScore));
+  }
+}
 const margin = result.maximumScore > 0
   ? ((result.finalScore - result.maximumScore) / result.maximumScore) * 100
   : 0;
@@ -991,16 +996,23 @@ document.getElementById("invite-button").onclick = async () => {
 const challengeParams = new URLSearchParams(window.location.search);
 const challengeSeed = challengeParams.get("challenge");
 const challengeRound = Number(challengeParams.get("round"));
-
+const challengeResultKey = "upwind-challenge-result:" + challengeRound + ":" + challengeSeed;
 if (challengeSeed && [1, 2].includes(challengeRound)) {
-  startPractice(challengeRound, challengeSeed);
+  if (localStorage.getItem(challengeResultKey) !== null) {
+    alert("You have already completed this challenge. Your original score is preserved.");
+    window.location.replace("https://upwind.today/");
+  } else {
+    startPractice(challengeRound, challengeSeed);
+  }
 }
 document.getElementById("reply-button").onclick = async () => {
   if (isDailyPuzzle || practiceSeed !== challengeSeed || currentRound !== challengeRound || !window.upwindFinalResult) return;
   if (!challengeParams.has("score") || !Number.isFinite(Number(challengeParams.get("score")))) return;
 
   const originalScore = Number(challengeParams.get("score"));
-  const myScore = window.upwindFinalResult.finalScore;
+  const savedScore = localStorage.getItem(challengeResultKey);
+if (savedScore === null) return;
+const myScore = Number(savedScore);
   const difference = myScore - originalScore;
 
   let outcome = difference > 0
