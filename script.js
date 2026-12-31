@@ -941,7 +941,7 @@ document.getElementById("invite-button").onclick = async () => {
   if (isDailyPuzzle || !practiceSeed || !window.upwindFinalResult) return;
 
   const score = window.upwindFinalResult.finalScore;
-  const link = new URL("https://upwind-challenge.kennyam12.workers.dev/");
+    const link = new URL("https://challenge.upwind.today/");
   link.searchParams.set("challenge", practiceSeed);
   link.searchParams.set("round", currentRound);
   link.searchParams.set("score", score);
